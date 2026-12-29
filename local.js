@@ -72,7 +72,7 @@ const local=(()=>{
   function revisa(o){
     if(o?.app!=='mi-ruta-de-dinero'||o.v!==1||!Array.isArray(o.movimientos))throw new Error('formato');
     const a=o.ajustes;if(a&&!(Array.isArray(a.metas)&&a.metas.every(g=>g&&g.id&&esNum(g.o)&&g.o>0)&&Array.isArray(a.cats)&&a.cats.every(c=>c&&c.id&&esNum(c.lim))&&Array.isArray(a.planes)&&a.planes.every(p=>p&&Array.isArray(p.hechas)&&esNum(p.monto))&&Array.isArray(a.hitos)))throw new Error('ajustes');
-    if(!o.movimientos.every(m=>m&&/^[\w-]+$/.test(m.id)&&/^\d{4}-\d\d-\d\d$/.test(m.f)&&(m.t==='ing'||m.t==='gas'||(m.t==='bot'&&esNum(m.saldo))||(m.t==='inv'&&['compra','venta','div'].includes(m.op)&&typeof m.tk==='string'&&esNum(m.cant)))&&esNum(m.usd)))throw new Error('movimientos');
+    if(!o.movimientos.every(m=>m&&/^[\w-]+$/.test(m.id)&&/^\d{4}-\d\d-\d\d$/.test(m.f)&&(m.t==='ing'||m.t==='gas'||(m.t==='bot'&&esNum(m.saldo))||(m.t==='abo'&&typeof m.n==='string'&&typeof m.deu==='string')||(m.t==='deu'&&typeof m.n==='string'&&m.usd>0&&esNum(m.ya)&&esNum(m.cuota)&&(m.cada==='una'||(['quin','mes'].includes(m.cada)&&m.cuota>0))&&/^\d{4}-\d\d-\d\d$/.test(m.vence))||(m.t==='inv'&&['compra','venta','div'].includes(m.op)&&typeof m.tk==='string'&&esNum(m.cant)))&&esNum(m.usd)))throw new Error('movimientos');
     return{ajustes:a,movimientos:o.movimientos,fotos:Object.entries(o.fotos||{}).map(([k,u])=>[k,aBlob(u)])}}
   const importa=async o=>{if(o.fotos.length)await tx(['fotos'],'readwrite',t=>{for(const[k,b]of o.fotos)t.objectStore('fotos').put(b,k)});
     const antes=docs();try{claves().forEach(k=>localStorage.removeItem(k));if(o.ajustes)poner(K,o.ajustes);for(const{id,...m}of o.movimientos)poner(C+id,m)}catch(e){claves().forEach(k=>localStorage.removeItem(k));antes.forEach(([k,v])=>poner(k,v));throw e}
